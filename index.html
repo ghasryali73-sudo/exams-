@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>حس‌سنج مدیریت بحران در خانه</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #F6F4F1;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    h1, h2, h3 {
+      color: #6B9080;
+      margin-top: 0;
+    }
+
+    .question {
+      margin-bottom: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 12px;
+      background: #6B9080;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #E09F9F;
+    }
+
+    .progress {
+      height: 6px;
+      background: #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #6B9080;
+      width: 0%;
+    }
+
+    .types-map {
+      margin-top: 24px;
+      background: #F6F4F1;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .types-map ul {
+      padding-right: 18px;
+    }
+
+    .types-map li {
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .highlight {
+      background: #e7f1ec;
+      padding: 8px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card" id="quiz">
+    <h1>حس‌سنج مدیریت بحران در خانه</h1>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="questionBox"></div>
+  </div>
+
+  <div class="card" id="result" style="display:none;"></div>
+</div>
+
+<script>
+  const questions = [
+    "نشتی آب شدید رخ داده و همسرت خانه نیست. اولین واکنشت چیه؟",
+    "برق خونه قطع شده و هوا تاریکه. چیکار می‌کنی؟",
+    "بوی گاز حس می‌کنی و تنها هستی. تصمیمت چیه؟",
+    "درِ خونه قفل شده و کلید داخل جا مونده. واکنشت؟",
+    "صدای مشکوک نصف شب میاد. چیکار می‌کنی؟",
+    "وسیله‌ای خراب شده و کار نمی‌کنه. تصمیم؟",
+    "قبض غیرعادی بالا اومده. واکنش؟",
+    "مهمون سرزده میاد و آمادگی نداری. چی کار می‌کنی؟",
+    "مشکل اینترنت پیش اومده و کارت گیره. تصمیمت؟",
+    "یه تصمیم فوری مالی باید بگیری. چطور عمل می‌کنی؟"
+  ];
+
+  const answers = [
+    ["خودم سریع اقدام می‌کنم", 4],
+    ["اول بررسی بعد تماس", 3],
+    ["صبر می‌کنم همسر بیاد", 2],
+    ["دچار استرس می‌شم", 1]
+  ];
+
+  let current = 0;
+  let score = 0;
+
+  function loadQuestion() {
+    const q = questions[current];
+    let html = `<div class="question"><strong>${current+1}. ${q}</strong></div>`;
+
+    answers.forEach(a => {
+      html += `<button onclick="answer(${a[1]})">${a[0]}</button>`;
+    });
+
+    document.getElementById("questionBox").innerHTML = html;
+    document.getElementById("progressBar").style.width = ((current)/questions.length)*100 + "%";
+  }
+
+  function answer(value) {
+    score += value;
+    current++;
+
+    if (current < questions.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    let type = "";
+    let emoji = "";
+
+    if (score >= 34) {
+      type = "مدیر آرام خانه";
+      emoji = "🟢";
+    } else if (score >= 26) {
+      type = "همراه محتاط";
+      emoji = "🟡";
+    } else if (score >= 18) {
+      type = "وابسته تصمیم";
+      emoji = "🟠";
+    } else {
+      type = "مضطرب بحران";
+      emoji = "🔴";
+    }
+
+    document.getElementById("result").innerHTML = `
+      <h2>نتیجه تست</h2>
+      <p><strong>امتیاز شما:</strong> ${score} از 40</p>
+      <p class="highlight"><strong>تیپ شخصیتی شما:</strong> ${emoji} ${type}</p>
+
+      <div class="types-map">
+        <h3>🧭 نقشه کامل تیپ‌های شخصیتی</h3>
+        <ul>
+          <li><strong>🟢 مدیر آرام خانه</strong> — 34 تا 40<br><small>مستقل، خونسرد، تصمیم‌گیر</small></li>
+          <li><strong>🟡 همراه محتاط</strong> — 26 تا 33<br><small>مسئولیت‌پذیر با نیاز به اطمینان</small></li>
+          <li><strong>🟠 وابسته تصمیم</strong> — 18 تا 25<br><small>مردد و وابسته به تأیید</small></li>
+          <li><strong>🔴 مضطرب بحران</strong> — 10 تا 17<br><small>اضطراب بالا در شرایط بحرانی</small></li>
+        </ul>
+      </div>
+
+      <button class="secondary" onclick="restartTest()">🔄 شروع تست جدید</button>
+    `;
+  }
+
+  function restartTest() {
+    current = 0;
+    score = 0;
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("result").style.display = "none";
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
